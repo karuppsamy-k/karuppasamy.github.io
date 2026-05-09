@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karuppasamy K — Android SDK Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --card: #16161f;
+      --border: rgba(255,255,255,0.07);
+      --border-bright: rgba(255,255,255,0.15);
+      --text: #e8e8f0;
+      --muted: #7a7a9a;
+      --accent: #64ffda;
+      --accent2: #7c6cfc;
+      --accent3: #ff6b6b;
+      --accent4: #ffd166;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(100,255,218,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(100,255,218,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,108,252,0.12) 0%, transparent 70%);
+      top: -100px; right: -100px;
+      pointer-events: none;
+    }
+    .hero-content { position: relative; max-width: 900px; margin: 0 auto; width: 100%; }
+    .hero-tag {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .hero-tag::before {
+      content: '';
+      display: block; width: 32px; height: 1px;
+      background: var(--accent);
+    }
+    h1 {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .name-line1 { color: var(--text); }
+    .name-line2 {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+    }
+    .hero-role {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      line-height: 1.8;
+      max-width: 520px;
+    }
+    .hero-role span { color: var(--accent2); }
+    .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+    .btn-primary {
+      padding: 0.75rem 1.75rem;
+      background: var(--accent);
+      color: #0a0a0f;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-secondary {
+      padding: 0.75rem 1.75rem;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--border-bright);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+    .hero-stats {
+      display: flex; gap: 3rem; flex-wrap: wrap;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+    }
+    .stat-item { }
+    .stat-num {
+      font-size: 2rem; font-weight: 800;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* SECTIONS */
+    section { padding: 6rem 2rem; }
+    .section-inner { max-width: 900px; margin: 0 auto; }
+    .section-header { margin-bottom: 3rem; }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .section-label::before {
+      content: '';
+      display: block; width: 24px; height: 1px;
+      background: var(--accent);
+    }
+    h2 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    /* SKILLS */
+    #skills { background: var(--surface); }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .skill-card:hover { border-color: var(--accent2); transform: translateY(-2px); }
+    .skill-category {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .skill-category.purple { color: var(--accent2); }
+    .skill-category.red { color: var(--accent3); }
+    .skill-category.yellow { color: var(--accent4); }
+    .skill-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.25rem 0.6rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      letter-spacing: 0.03em;
+    }
+
+    /* EXPERIENCE */
+    .exp-list { display: flex; flex-direction: column; gap: 1px; }
+    .exp-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent2);
+      padding: 2rem;
+      transition: border-color 0.2s;
+      margin-bottom: 1rem;
+    }
+    .exp-item:hover { border-left-color: var(--accent); }
+    .exp-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .exp-title { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+    .exp-period {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: rgba(100,255,218,0.07);
+      padding: 0.25rem 0.6rem;
+      letter-spacing: 0.05em;
+    }
+    .exp-company { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent2); margin-bottom: 1.5rem; }
+    .project-block { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .project-name {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent3);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .achievement-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .achievement-list li {
+      font-size: 0.9rem;
+      color: #c0c0d8;
+      padding-left: 1.25rem;
+      position: relative;
+      line-height: 1.7;
+    }
+    .achievement-list li::before {
+      content: '▸';
+      position: absolute; left: 0;
+      color: var(--accent2);
+      font-size: 0.75rem;
+      top: 0.2rem;
+    }
+    .metric {
+      color: var(--accent);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+    }
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1rem; }
+    .tech-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid rgba(124,108,252,0.3);
+      color: var(--accent2);
+      background: rgba(124,108,252,0.05);
+      letter-spacing: 0.05em;
+    }
+
+    /* IMPACT */
+    #impact { background: var(--surface); }
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .impact-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .impact-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .impact-num {
+      font-family: var(--font-mono);
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .impact-desc { font-size: 0.8rem; color: var(--muted); font-family: var(--font-mono); letter-spacing: 0.05em; line-height: 1.6; text-transform: uppercase; }
+
+    /* EDUCATION */
+    .edu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+    .edu-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--accent4);
+      padding: 1.75rem;
+    }
+    .edu-degree { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .edu-school { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); margin-bottom: 0.75rem; }
+    .edu-status { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent4); background: rgba(255,209,102,0.07); display: inline-block; padding: 0.2rem 0.6rem; }
+
+    /* CONTACT */
+    #contact { background: var(--surface); }
+    .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+    .contact-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+      text-decoration: none; color: var(--text);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .contact-item:hover { border-color: var(--accent); transform: translateY(-2px); color: var(--accent); }
+    .contact-icon { font-size: 1.5rem; }
+    .contact-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.25rem; }
+    .contact-value { font-size: 0.85rem; font-weight: 600; }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      letter-spacing: 0.05em;
+    }
+
+    /* SCROLL ANIMATION */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 1rem; }
+      .nav-links { gap: 1rem; }
+      section { padding: 4rem 1rem; }
+      .hero-stats { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">KK.dev</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Available for opportunities</div>
+    <h1>
+      <div class="name-line1">Karuppasamy</div>
+      <div class="name-line2">Kuppusamy</div>
+    </h1>
+    <p class="hero-role">
+      Android SDK Engineer · <span>Camera & Document Scanning</span> · React Native<br/>
+      Building production-grade mobile SDKs for enterprise clients
+    </p>
+    <div class="hero-ctas">
+      <a href="mailto:karuppasamy.k8987@gmail.com" class="btn-primary">Get in touch</a>
+      <a href="#experience" class="btn-secondary">View my work</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">3+</div>
+        <div class="stat-label">Years production experience</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">35%</div>
+        <div class="stat-label">Bridge latency reduction</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">80+</div>
+        <div class="stat-label">Classes migrated Java→Kotlin</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">99.5%</div>
+        <div class="stat-label">Crash-free user rate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner fade-up">
+    <div class="section-header">
+      <div class="section-label">About</div>
+      <h2>Building mobile SDKs<br/>that just work.</h2>
+    </div>
+    <p style="font-size:1.05rem; color:#c0c0d8; max-width:640px; line-height:1.9; margin-bottom:1.5rem;">
+      I'm an Android SDK Engineer with 3+ years of production experience building camera SDKs and React Native native modules for enterprise clients including <strong style="color:var(--text)">Honeywell</strong> and <strong style="color:var(--text)">Rockwell Automation</strong>.
+    </p>
+    <p style="font-size:1.05rem; color:#c0c0d8; max-width:640px; line-height:1.9;">
+      I shipped a modular document-scanning AAR that cut client integration time from days to hours, led an 80-class Java-to-Kotlin migration with zero regressions, and reduced native bridge latency by 35% via a JSI-compatible architecture. I care about clean API design, thorough testing, and zero post-release surprises.
+    </p>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">Skills</div>
+      <h2>Technical arsenal</h2>
+    </div>
+    <div class="skills-grid fade-up">
+      <div class="skill-card">
+        <div class="skill-category">Core Platform</div>
+        <div class="skill-list">
+          <span class="skill-tag">Android SDK</span>
+          <span class="skill-tag">Java</span>
+          <span class="skill-tag">Kotlin</span>
+          <span class="skill-tag">API 21–35</span>
+          <span class="skill-tag">AOSP Framework</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category">Camera &amp; Media</div>
+        <div class="skill-list">
+          <span class="skill-tag">CameraX</span>
+          <span class="skill-tag">Camera2 API</span>
+          <span class="skill-tag">Image Processing</span>
+          <span class="skill-tag">ImageAnalysis</span>
+          <span class="skill-tag">ImageCapture</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category purple">Architecture &amp; SDK</div>
+        <div class="skill-list">
+          <span class="skill-tag">Modular AAR Design</span>
+          <span class="skill-tag">SOLID</span>
+          <span class="skill-tag">Clean Architecture</span>
+          <span class="skill-tag">Hilt DI</span>
+          <span class="skill-tag">Design Patterns</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category red">Cross-Platform</div>
+        <div class="skill-list">
+          <span class="skill-tag">React Native</span>
+          <span class="skill-tag">JSI Bridge</span>
+          <span class="skill-tag">TypeScript</span>
+          <span class="skill-tag">TurboModules</span>
+          <span class="skill-tag">JavaScript</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category yellow">Testing &amp; Quality</div>
+        <div class="skill-list">
+          <span class="skill-tag">JUnit</span>
+          <span class="skill-tag">Unit Testing</span>
+          <span class="skill-tag">Memory Profiling</span>
+          <span class="skill-tag">CPU Profiling</span>
+          <span class="skill-tag">Crash Analysis</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-category">Tools &amp; DevOps</div>
+        <div class="skill-list">
+          <span class="skill-tag">Android Studio</span>
+          <span class="skill-tag">Git / GitHub</span>
+          <span class="skill-tag">Google Play Console</span>
+          <span class="skill-tag">Agile / Scrum</span>
+          <span class="skill-tag">IntelliJ IDEA</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT NUMBERS -->
+<section id="impact">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">Impact</div>
+      <h2>Numbers that matter</h2>
+    </div>
+    <div class="impact-grid fade-up">
+      <div class="impact-card">
+        <div class="impact-num" style="color:var(--accent)">30%</div>
+        <div class="impact-desc">Reduction in client integration effort via AAR</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num" style="color:var(--accent2)">35%</div>
+        <div class="impact-desc">Bridge latency reduction (JSI migration)</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num" style="color:var(--accent3)">25%</div>
+        <div class="impact-desc">Peak heap usage reduction on low-RAM devices</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num" style="color:var(--accent4)">70%</div>
+        <div class="impact-desc">JUnit coverage on core SDK logic</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num" style="color:var(--accent)">80+</div>
+        <div class="impact-desc">Classes migrated Java → Kotlin, zero regressions</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num" style="color:var(--accent2)">20%</div>
+        <div class="impact-desc">ANR rate reduction via background processing</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num" style="color:var(--accent3)">&lt;200ms</div>
+        <div class="impact-desc">Syntax error feedback latency (down from 800ms)</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-num" style="color:var(--accent4)">99.5%</div>
+        <div class="impact-desc">Crash-free user rate across all releases</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">Experience</div>
+      <h2>Where I've shipped</h2>
+    </div>
+
+    <div class="exp-list">
+
+      <!-- Software Engineer -->
+      <div class="exp-item fade-up">
+        <div class="exp-header">
+          <div class="exp-title">Software Engineer</div>
+          <div class="exp-period">Jan 2025 – Apr 2026</div>
+        </div>
+        <div class="exp-company">Utthunga Technologies · Bengaluru, India</div>
+
+        <!-- Project 1 -->
+        <div class="project-block">
+          <div class="project-name">Project 01 — Android Native SDK · Camera &amp; Document Scanning</div>
+          <ul class="achievement-list">
+            <li>Built a production-grade document-scanning SDK using CameraX with lifecycle-aware session management, packaged as a single-dependency AAR — reduced client integration effort by <span class="metric">30%</span> and eliminated multi-day integration overhead.</li>
+            <li>Engineered an AOSP-aligned CameraX pipeline covering camera initialisation, focus control, and frame routing across Android API 21–34 — validated across <span class="metric">8+ OEM device families</span> (Samsung, Xiaomi, Realme) without custom ROM modifications.</li>
+            <li>Resolved critical OOM crashes on low-RAM devices using Android Studio Memory Profiler — custom buffer-pooling strategy reduced peak heap usage by <span class="metric">25%</span> and eliminated camera-related ANRs entirely.</li>
+            <li>Authored JUnit test suites achieving <span class="metric">70% coverage</span> on core SDK logic — intercepted 4+ pre-release regressions across 3 release cycles, reducing post-release bug reports by 30%.</li>
+            <li>Owned the full SDK release lifecycle from API design to Play Store deployment — maintained a quarterly release cadence with <span class="metric">zero critical post-release regressions</span>.</li>
+          </ul>
+          <div class="tech-tags">
+            <span class="tech-tag">Android</span><span class="tech-tag">Java</span><span class="tech-tag">Kotlin</span>
+            <span class="tech-tag">CameraX</span><span class="tech-tag">Camera2</span><span class="tech-tag">JUnit</span>
+          </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="project-block">
+          <div class="project-name">Project 02 — React Native SDK · Native Module Integration</div>
+          <ul class="achievement-list">
+            <li>Architected a JSI-compatible native module bridge exposing Android camera SDK capabilities to React Native — replaced legacy callback-based bridge, reducing bridge round-trip latency by <span class="metric">35%</span> and eliminating thread-safety crashes.</li>
+            <li>Designed and shipped versioned React Native SDK plugins with semantic versioning and upgrade migration guides — enabled <span class="metric">2+ client teams</span> to adopt major SDK versions without breaking changes.</li>
+            <li>Conducted R&D on React Native New Architecture (TurboModules + JSI) — produced a technical feasibility report adopted as the team's official bridge migration roadmap.</li>
+            <li>Mentored 2 junior engineers through code reviews on native module design and JUnit testing — both engineers <span class="metric">shipped independent SDK components within 2 months</span>.</li>
+          </ul>
+          <div class="tech-tags">
+            <span class="tech-tag">React Native</span><span class="tech-tag">TypeScript</span><span class="tech-tag">JSI</span>
+            <span class="tech-tag">TurboModules</span><span class="tech-tag">JavaScript</span>
+          </div>
+        </div>
+
+        <!-- Project 3 -->
+        <div class="project-block">
+          <div class="project-name">Project 03 — FDTS · Rockwell Automation (Web Studio 5000 IDE)</div>
+          <ul class="achievement-list">
+            <li>Contributed to a Kotlin-based language server powering a web IDE replacement for Windows-only Studio 5000 — implemented IEC 61131-3 Structured Text grammar rules using Xtext.</li>
+            <li>Built a real-time diagnostic pipeline between Kotlin/Xtext language server and Angular frontend — reduced syntax error feedback latency from <span class="metric">800ms → under 200ms</span> for 50+ industrial engineers.</li>
+          </ul>
+          <div class="tech-tags">
+            <span class="tech-tag">Kotlin</span><span class="tech-tag">Xtext</span><span class="tech-tag">Angular</span>
+            <span class="tech-tag">IntelliJ IDEA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Associate Engineer -->
+      <div class="exp-item fade-up">
+        <div class="exp-header">
+          <div class="exp-title">Associate Engineer</div>
+          <div class="exp-period">Jan 2023 – Jan 2025</div>
+        </div>
+        <div class="exp-company">Utthunga Technologies · Bengaluru, India</div>
+
+        <div class="project-block">
+          <div class="project-name">Project — SwiftWedge · Honeywell Enterprise Android Scanning App</div>
+          <ul class="achievement-list">
+            <li>Executed a full Java-to-Kotlin migration of the scanning and custom keyboard module (<span class="metric">~80 classes</span>) — achieved zero regression issues across all QA test cycles.</li>
+            <li>Integrated the Honeywell Scanning SDK with a custom soft keyboard module — resolved <span class="metric">6+ device-specific edge cases</span> on CT45 and CK65 hardware (key event conflicts, scan trigger timing, IME focus handling).</li>
+            <li>Added <span class="metric">60+ unit tests</span> covering scanning state machine and keyboard event handling — reduced post-release bugs by 30%.</li>
+            <li>Profiled and refactored scanning state machine — moved blocking operations to background dispatcher, reducing <span class="metric">ANR rate by 20%</span> on mid-range Honeywell CT45 devices.</li>
+            <li>Managed Google Play Store deployment including phased rollouts — maintained a <span class="metric">99.5%+ crash-free user rate</span> across all active releases.</li>
+          </ul>
+          <div class="tech-tags">
+            <span class="tech-tag">Android</span><span class="tech-tag">Java</span><span class="tech-tag">Kotlin</span>
+            <span class="tech-tag">Honeywell SDK</span><span class="tech-tag">JUnit</span><span class="tech-tag">Google Play Console</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">Education</div>
+      <h2>Academic background</h2>
+    </div>
+    <div class="edu-grid fade-up">
+      <div class="edu-card">
+        <div class="edu-degree">Bachelor of Computer Applications (BCA)</div>
+        <div class="edu-school">Bharathidasan University, Tamil Nadu</div>
+        <span class="edu-status">In Progress · Expected Jul 2026</span>
+      </div>
+      <div class="edu-card">
+        <div class="edu-degree">Diploma in Computer Engineering</div>
+        <div class="edu-school">Ramakrishna Mission Polytechnic College, Tamil Nadu</div>
+        <span class="edu-status" style="color:var(--accent);background:rgba(100,255,218,0.07)">Completed · 83% aggregate</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-header fade-up">
+      <div class="section-label">Contact</div>
+      <h2>Let's build something.</h2>
+    </div>
+    <div class="contact-grid fade-up">
+      <a href="mailto:karuppasamy.k8987@gmail.com" class="contact-item">
+        <div class="contact-icon">✉</div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value">karuppasamy.k8987@gmail.com</div>
+        </div>
+      </a>
+      <a href="tel:+919344226400" class="contact-item">
+        <div class="contact-icon">✆</div>
+        <div>
+          <div class="contact-label">Phone</div>
+          <div class="contact-value">+91 93442 26400</div>
+        </div>
+      </a>
+      <a href="https://linkedin.com" target="_blank" class="contact-item">
+        <div class="contact-icon">in</div>
+        <div>
+          <div class="contact-label">LinkedIn</div>
+          <div class="contact-value">linkedin.com/in/karuppasamy</div>
+        </div>
+      </a>
+      <a href="https://github.com" target="_blank" class="contact-item">
+        <div class="contact-icon">⌥</div>
+        <div>
+          <div class="contact-label">GitHub</div>
+          <div class="contact-value">github.com/karuppasamy</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Built with HTML · Karuppasamy K · Android SDK Engineer · Tamil Nadu, India
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
